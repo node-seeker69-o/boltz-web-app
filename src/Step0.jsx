@@ -136,7 +136,7 @@ const Step0 = () => {
         <div>
           <div className="asset asset-1" onClick={(e) => { setReverse(!reverse()); focus(); }}>
               <span class="icon-1 icon"></span>
-              <span class="asset-text">bitcoin</span>
+              <span class="asset-text"></span>
           </div>
           <input autofocus required type="number" id="sendAmount" maxlength="10"
             step={denomination() == "btc" ? 0.00000001 : 1 }
@@ -152,7 +152,7 @@ const Step0 = () => {
               <span
                 class="icon-2 icon"
               ></span>
-              <span class="asset-text">lightning</span>
+              <span class="asset-text"></span>
           </div>
           <div class="receiveAmount">
             <span id="receiveAmount">{receiveAmount()}</span>
