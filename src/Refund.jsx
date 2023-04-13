@@ -96,30 +96,6 @@ const Refund = () => {
             </span>
           </div>
         </div>
-        <Show when={JSON.parse(swaps()).length > 0}>
-            <div class="frame">
-              <h2>{t("refund_past_swaps")}</h2>
-              <p>{t("refund_past_swaps_subline")}</p>
-              <hr />
-              <div id="past-swaps">
-                  <For each={JSON.parse(swaps())}>
-                      {(_swap) => (
-                          <div class="past-swap">
-                              <span class="btn-small" onClick={() => navigate("/swap/" + _swap.id)}>view</span>
-                              <span data-reverse={_swap.reverse} data-asset={_swap.asset} class="past-asset">-></span>
-                              &nbsp;ID: {_swap.id}, created: {printDate(_swap.date)}&nbsp;
-                              <span class="btn-small btn-danger" onClick={() => delete_swap(_swap.id)}>delete</span>
-                              <hr />
-                          </div>
-                      )}
-                  </For>
-              </div>
-            <div class="btns">
-              <button class="btn btn-danger" onClick={deleteLocalstorage}>{t("refund_clear")}</button>
-              <button class="btn " onClick={() => downloadBackup(swaps())}>{t("refund_backup")}</button>
-            </div>
-            </div>
-        </Show>
     </div>
   );
 };
