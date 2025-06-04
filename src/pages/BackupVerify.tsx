@@ -15,7 +15,7 @@ import { backupDone } from "./Backup";
 
 export const existingBackupFileType = "existing";
 
-const BackupVerify = () => {
+const VerifyExisting = () => {
     const navigate = useNavigate();
     const params = useParams<{ type?: string }>();
 
@@ -47,7 +47,6 @@ const BackupVerify = () => {
         setInvoice,
         setInvoiceValid,
         setAddressValid,
-        valid,
     } = useCreateContext();
     const { signer, providers, getEtherSwap, hasBrowserWallet } =
         useWeb3Signer();
@@ -57,6 +56,67 @@ const BackupVerify = () => {
     >(false);
 
     const [inputProcessing, setInputProcessing] = createSignal(false);
+
+    const handleBackupDone = async () => {
+        try {
+            await backupDone(
+                navigate,
+                t,
+                notify,
+                newKey,
+                deriveKey,
+                ref,
+                rescueFileBackupDone,
+                pairs,
+                swapType,
+                assetSend,
+                assetReceive,
+                sendAmount,
+                receiveAmount,
+                invoice,
+                onchainAddress,
+                signer,
+                providers,
+                getEtherSwap,
+                hasBrowserWallet,
+                setPairs,
+                setInvoice,
+                setInvoiceValid,
+                setOnchainAddress,
+                setAddressValid,
+                setSwapStorage,
+            );
+        } catch (e) {
+            log.error("Error creating swap", e);
+            notify("error", e);
+        }
+    };
+
+    const validateBackup = async (data: RescueFile) => {
+        validateRescueFile(data);
+
+        if (params.type === existingBackupFileType) {
+            const existingSwaps = await getRescuableSwaps(getXpub(data));
+            const highestIndex = existingSwaps.reduce(
+                (max, swap) => Math.max(max, swap.keyIndex),
+                -1,
+            );
+            log.debug(`Found highest index: ${highestIndex}`);
+            setLastUsedKey(highestIndex + 1);
+
+            setRescueFileBackupDone(true);
+            await clearSwaps();
+            setRescueFile(data);
+            log.info("Imported existing rescue file");
+        } else {
+            if (rescueFile()?.mnemonic !== data.mnemonic) {
+                throw "rescue file does not match";
+            }
+
+            setRescueFileBackupDone(true);
+            log.info("Verified rescue file");
+        }
+    };
 
     const uploadChange = async (e: Event) => {
         try {
@@ -82,64 +142,8 @@ const BackupVerify = () => {
             } else {
                 data = JSON.parse(await inputFile.text());
             }
-
-            validateRescueFile(data);
-
-            if (params.type === existingBackupFileType) {
-                const existingSwaps = await getRescuableSwaps(getXpub(data));
-                const highestIndex = existingSwaps.reduce(
-                    (max, swap) => Math.max(max, swap.keyIndex),
-                    -1,
-                );
-                log.debug(`Found highest index: ${highestIndex}`);
-                setLastUsedKey(highestIndex + 1);
-
-                setRescueFileBackupDone(true);
-                await clearSwaps();
-                setRescueFile(data);
-                log.info("Imported existing rescue file");
-            } else {
-                if (rescueFile()?.mnemonic !== data.mnemonic) {
-                    throw "rescue file does not match";
-                }
-
-                setRescueFileBackupDone(true);
-                log.info("Verified rescue file");
-            }
-
-            try {
-                await backupDone(
-                    navigate,
-                    t,
-                    notify,
-                    newKey,
-                    deriveKey,
-                    valid,
-                    ref,
-                    rescueFileBackupDone,
-                    pairs,
-                    swapType,
-                    assetSend,
-                    assetReceive,
-                    sendAmount,
-                    receiveAmount,
-                    invoice,
-                    onchainAddress,
-                    signer,
-                    providers,
-                    getEtherSwap,
-                    hasBrowserWallet,
-                    setPairs,
-                    setInvoice,
-                    setInvoiceValid,
-                    setOnchainAddress,
-                    setAddressValid,
-                    setSwapStorage,
-                );
-            } catch (e) {
-                log.error("Error creating swap", e);
-                notify("error", e);
-            }
+            await validateBackup(data);
+            await handleBackupDone();
         } catch (e) {
             log.error("invalid rescue file upload", e);
             setVerificationFailed(true);
@@ -184,4 +188,4 @@ const BackupVerify = () => {
     );
 };
 
-export default BackupVerify;
+export default VerifyExisting;
